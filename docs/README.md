@@ -43,6 +43,5 @@ This directory contains the formal architectural specifications, Low-Level Desig
 
 ## 5. Evaluation Guides
 
-- **[`ANTIGRAVITY_HARNESS_REPORT.md`](ANTIGRAVITY_HARNESS_REPORT.md)**: Engineering audit report documenting the automated test harness, stage latency benchmarks, and scenario pass rates.
 - **[`END_TO_END_EVALUATION_AND_HARNESS_GUIDE.md`](END_TO_END_EVALUATION_AND_HARNESS_GUIDE.md)**: Step-by-step developer guide for running the CLI evaluation runner and interpreting audit trails.
 

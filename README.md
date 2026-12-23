@@ -2,9 +2,13 @@
 
 ### Autonomous Video-to-Cash Motor Claims Adjuster
 
-**SettleAI** is an autonomous motor claims platform that converts an unbroken 15-second smartphone walkaround video into a cryptographically signed UPI cash settlement in under 90 seconds. 
+> **Hackathon Prototype:** Built in a 4–5 day sprint as an end-to-end engineering prototype.
 
-By combining perimeter video forensics, dual-mask segmentation, zero-LLM deterministic actuarial pricing, and an HMAC-sealed negotiation chatbot, SettleAI slashes physical surveyor overhead from ₹3,500 to under ₹5 per claim while eliminating subjective estimation and fraud leakages.
+**SettleAI** is an autonomous motor claims prototype that converts an unbroken 15-second smartphone walkaround video into a cryptographically signed UPI cash settlement (design target: under 90 seconds). 
+
+By combining perimeter video forensics, dual-mask segmentation, zero-LLM deterministic actuarial pricing, and an HMAC-sealed negotiation chatbot, SettleAI targets reducing physical surveyor overhead (design target: ₹3,500 down to <₹5 per claim) while minimizing subjective estimation and fraud leakages.
+
+Latest recorded harness run ([`evals/eval_report_latest.json`](evals/eval_report_latest.json)): **20/20 scenarios passed**; Stage 0 fast-fail gate latency **104.9 ms median** (range 82.5–612.0 ms).
 
 ---
 
@@ -15,7 +19,7 @@ flowchart TD
     subgraph S0["Stage 0: Fast-Fail Gate (< 250ms)"]
         IN[/"15s Smartphone Walkaround Video + Natural Language Claim Intent"/] --> FF1["Container & Metadata Forensics\n(SHA-256 Dedupe, Magic Bytes)"]
         FF1 --> FF2["Editor & Spoof Detection\n(CapCut, InShot, Premiere Rejection)"]
-        FF2 --> FF3["Image Quality Assurance\n(Laplacian Blur >= 60, YUV Luminance [45, 235])"]
+        FF2 --> FF3["Image Quality Assurance\n(Laplacian Blur >= 45.0, YUV Luminance [45.0, 220.0])"]
     end
 
     subgraph S1["Stage 1: Identity, Continuity & Intent Grounding"]
@@ -113,16 +117,28 @@ You can seed or reset all insured policies, OEM catalogs, and demonstration scen
 
 ---
 
+## 🖼️ Stage 2 Computer Vision Samples
+
+Dual-mask part/damage segmentation and Set-of-Marks (SoM) overlays produced by the pipeline (`docs/stage2_annotated_samples/`):
+
+| Front Bumper | Front Door Scratch | Rear Bumper Crease |
+| :---: | :---: | :---: |
+| ![Front bumper comparison](./docs/stage2_annotated_samples/scenario_01_front_bumper_comparison.jpg) | ![Front door scratch comparison](./docs/stage2_annotated_samples/scenario_02_front_door_scratch_comparison.jpg) | ![Rear bumper crease comparison](./docs/stage2_annotated_samples/scenario_04_rear_bumper_crease_comparison.jpg) |
+
+---
+
 ## 🎬 Curated Test Assets & Demonstration Scenarios
 
-Four authentic walkaround videos are pre-staged for immediate end-to-end evaluation:
+To keep git clones lightweight, the four sample walkaround MP4s are hosted on the [**`v1.0-assets` GitHub Release**](https://github.com/idkjashan/settle_ai/releases/tag/v1.0-assets) instead of in git history. Download them into `test_assets/videos/simple/` when running local end-to-end tests.
 
-| Video Asset | Vehicle & Policy | Scenario / Damage | Feature Demonstrated | Direct Claim Link |
+After starting the backend and frontend and seeding the database (`uv run python -m app.infrastructure.db.seed` or `GET /api/v1/demo/seed`), open the local dashboard and navigate to each seeded claim ID:
+
+| Video Asset (Release `v1.0-assets`) | Vehicle & Policy | Scenario / Damage | Feature Demonstrated | Seeded Claim Path (local) |
 | :--- | :--- | :--- | :--- | :--- |
-| `car_002.mp4` | **Hyundai Creta 2023**<br>`POL-HAPPY-001` | Front bumper & headlamp impact scuff | **Stage 5 Interactive Negotiation Chatbot**: Multi-round counter-offers, bounded concession FSM & HMAC-SHA256 acceptance | [Open Claim 11111111](http://localhost:3000/claims/11111111-1111-4111-8111-111111111111) |
-| `toyota-corolla-side-impact-damage-walkaround-houston.mp4` | **Toyota Corolla 2022**<br>`POL-TOYOTA-008` | Dual-door side-impact collision crease | **Multi-Panel Actuarial Pricing Breakdown**: Multi-part denting/painting schedule, depreciation & adjacent panel discount | [Open Claim 44444444](http://localhost:3000/claims/44444444-4444-4444-4444-444444444444) |
-| `car_011.mp4` | **Tata Nexon Blue**<br>`POL-BLUE-011` | Shallow door ding (marked PDR) | **Stage 6 Instant Cash Settlement**: Cash-in-Lieu voucher, UPI instant disbursement simulation & PDF voucher download | [Open Claim 22222222](http://localhost:3000/claims/22222222-2222-4222-8222-222222222222) |
-| `10.mp4` | **Toyota Camry XLE**<br>`POL-CAMRY-010` | Shattered laminated windshield & hood dent | **ESC-06 Safety-Critical Component Gate**: Structural glass damage escalation & Surveyor Adjuster Dossier PDF generation | [Open Claim 33333333](http://localhost:3000/claims/33333333-3333-4333-8333-333333333333) |
+| [`car_002.mp4`](https://github.com/idkjashan/settle_ai/releases/download/v1.0-assets/car_002.mp4) | **Hyundai Creta 2023**<br>`POL-HAPPY-001` | Front bumper & headlamp impact scuff | **Stage 5 Interactive Negotiation Chatbot**: Multi-round counter-offers, bounded concession FSM & HMAC-SHA256 acceptance | `/claims/11111111-1111-4111-8111-111111111111` |
+| [`toyota-corolla-side-impact-damage-walkaround-houston.mp4`](https://github.com/idkjashan/settle_ai/releases/download/v1.0-assets/toyota-corolla-side-impact-damage-walkaround-houston.mp4) | **Toyota Corolla 2022**<br>`POL-TOYOTA-008` | Dual-door side-impact collision crease | **Multi-Panel Actuarial Pricing Breakdown**: Multi-part denting/painting schedule, depreciation & adjacent panel discount | `/claims/44444444-4444-4444-4444-444444444444` |
+| [`car_011.mp4`](https://github.com/idkjashan/settle_ai/releases/download/v1.0-assets/car_011.mp4) | **Tata Nexon Blue**<br>`POL-BLUE-011` | Shallow door ding (marked PDR) | **Stage 6 Instant Cash Settlement**: Cash-in-Lieu voucher, UPI instant disbursement simulation & PDF voucher download | `/claims/22222222-2222-4222-8222-222222222222` |
+| [`10.mp4`](https://github.com/idkjashan/settle_ai/releases/download/v1.0-assets/10.mp4) | **Toyota Camry XLE**<br>`POL-CAMRY-010` | Shattered laminated windshield & hood dent | **ESC-06 Safety-Critical Component Gate**: Structural glass damage escalation & Surveyor Adjuster Dossier PDF generation | `/claims/33333333-3333-4333-8333-333333333333` |
 
 ---
 
